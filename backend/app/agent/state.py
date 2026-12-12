@@ -45,3 +45,4 @@ class Deps:
     strong_model: str = field(default_factory=lambda: get_settings().groq_model_strong)
     fast_model: str = field(default_factory=lambda: get_settings().groq_model_fast)
     usage: Usage = field(default_factory=Usage)
+    on_prospect_done: Callable[[int, "ProspectWork"], Awaitable[None]] | None = None

@@ -69,3 +69,7 @@ class RunEventOut(BaseModel):
     seq: int
     type: EventType
     data: dict
+
+
+class JudgeVerdict(BaseModel):
+    unsupported_claims: list[str] = []
