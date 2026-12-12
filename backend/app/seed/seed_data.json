@@ -1,0 +1,486 @@
+{
+ "companies": [
+  {
+   "name": "Lumenstack",
+   "domain": "lumenstack.io",
+   "industry": "SaaS",
+   "signals": [
+    {
+     "text": "Hiring 4 platform engineers and a VP Sales, per careers page",
+     "url": "https://lumenstack.io/news/1"
+    },
+    {
+     "text": "Launched usage-based billing in Q3 and announced a Series B",
+     "url": "https://lumenstack.io/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Brightpath Analytics",
+   "domain": "brightpath.ai",
+   "industry": "SaaS",
+   "signals": [
+    {
+     "text": "Opened a London office and is hiring regional sales leads",
+     "url": "https://brightpath.ai/news/1"
+    },
+    {
+     "text": "Released an enterprise SSO and audit-log feature set",
+     "url": "https://brightpath.ai/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Corvid Cloud",
+   "domain": "corvidcloud.com",
+   "industry": "SaaS",
+   "signals": [
+    {
+     "text": "Announced a partnership programme for implementation agencies",
+     "url": "https://corvidcloud.com/news/1"
+    },
+    {
+     "text": "CTO spoke at a conference about migrating to multi-region infrastructure",
+     "url": "https://corvidcloud.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Fernwood Software",
+   "domain": "fernwood.dev",
+   "industry": "SaaS",
+   "signals": [
+    {
+     "text": "Raised a seed extension and is growing the GTM team",
+     "url": "https://fernwood.dev/news/1"
+    },
+    {
+     "text": "Published a case study with a regional retail chain",
+     "url": "https://fernwood.dev/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Quillbase",
+   "domain": "quillbase.io",
+   "industry": "SaaS",
+   "signals": [
+    {
+     "text": "Launched a public API and developer documentation site",
+     "url": "https://quillbase.io/news/1"
+    },
+    {
+     "text": "Hiring a Head of Partnerships",
+     "url": "https://quillbase.io/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Tessellate Labs",
+   "domain": "tessellatelabs.com",
+   "industry": "SaaS",
+   "signals": [
+    {
+     "text": "Rebranded and moved up-market toward mid-size enterprises",
+     "url": "https://tessellatelabs.com/news/1"
+    },
+    {
+     "text": "Hiring customer success managers in three regions",
+     "url": "https://tessellatelabs.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Nimbus Ledger",
+   "domain": "nimbusledger.com",
+   "industry": "SaaS",
+   "signals": [
+    {
+     "text": "Announced SOC 2 Type II completion",
+     "url": "https://nimbusledger.com/news/1"
+    },
+    {
+     "text": "Expanded to the DACH market with a new reseller",
+     "url": "https://nimbusledger.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Meridian Care Network",
+   "domain": "meridiancare.org",
+   "industry": "Healthcare",
+   "signals": [
+    {
+     "text": "Opened four outpatient clinics this year",
+     "url": "https://meridiancare.org/news/1"
+    },
+    {
+     "text": "Hiring a Chief Digital Officer and a data engineering lead",
+     "url": "https://meridiancare.org/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Halcyon Diagnostics",
+   "domain": "halcyondx.com",
+   "industry": "Healthcare",
+   "signals": [
+    {
+     "text": "Received regulatory clearance for a new point-of-care test",
+     "url": "https://halcyondx.com/news/1"
+    },
+    {
+     "text": "Hiring clinical operations managers",
+     "url": "https://halcyondx.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Willowbrook Health",
+   "domain": "willowbrookhealth.com",
+   "industry": "Healthcare",
+   "signals": [
+    {
+     "text": "Announced a telehealth expansion across two states",
+     "url": "https://willowbrookhealth.com/news/1"
+    },
+    {
+     "text": "Published a patient-access improvement report",
+     "url": "https://willowbrookhealth.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Cedar Point Pharmacy Group",
+   "domain": "cedarpointrx.com",
+   "industry": "Healthcare",
+   "signals": [
+    {
+     "text": "Acquired three independent pharmacies",
+     "url": "https://cedarpointrx.com/news/1"
+    },
+    {
+     "text": "Investing in inventory automation, per press release",
+     "url": "https://cedarpointrx.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Aurora Behavioral Partners",
+   "domain": "aurorabp.com",
+   "industry": "Healthcare",
+   "signals": [
+    {
+     "text": "Launched a digital intake programme",
+     "url": "https://aurorabp.com/news/1"
+    },
+    {
+     "text": "Hiring a VP of Operations",
+     "url": "https://aurorabp.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Northstar Imaging",
+   "domain": "northstarimaging.com",
+   "industry": "Healthcare",
+   "signals": [
+    {
+     "text": "Installed new MRI units across five sites",
+     "url": "https://northstarimaging.com/news/1"
+    },
+    {
+     "text": "CIO interviewed about reducing report turnaround time",
+     "url": "https://northstarimaging.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Pinecrest Home Health",
+   "domain": "pinecresthh.com",
+   "industry": "Healthcare",
+   "signals": [
+    {
+     "text": "Announced rapid growth in home-care visits",
+     "url": "https://pinecresthh.com/news/1"
+    },
+    {
+     "text": "Hiring a Director of Scheduling Technology",
+     "url": "https://pinecresthh.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Harbor Freight Dynamics",
+   "domain": "harborfd.com",
+   "industry": "Logistics",
+   "signals": [
+    {
+     "text": "Opened a second cross-dock facility",
+     "url": "https://harborfd.com/news/1"
+    },
+    {
+     "text": "Hiring route optimisation analysts",
+     "url": "https://harborfd.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Keystone Cold Chain",
+   "domain": "keystonecc.com",
+   "industry": "Logistics",
+   "signals": [
+    {
+     "text": "Added 40 refrigerated trucks and announced a food-grade contract",
+     "url": "https://keystonecc.com/news/1"
+    },
+    {
+     "text": "Hiring a Director of Fleet Technology",
+     "url": "https://keystonecc.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Redline Parcel",
+   "domain": "redlineparcel.com",
+   "industry": "Logistics",
+   "signals": [
+    {
+     "text": "Announced next-day delivery in six new metros",
+     "url": "https://redlineparcel.com/news/1"
+    },
+    {
+     "text": "Raised a growth round to fund warehouse automation",
+     "url": "https://redlineparcel.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Atlas Last Mile",
+   "domain": "atlaslastmile.com",
+   "industry": "Logistics",
+   "signals": [
+    {
+     "text": "Launched a driver app update with live tracking",
+     "url": "https://atlaslastmile.com/news/1"
+    },
+    {
+     "text": "Hiring a Head of Carrier Partnerships",
+     "url": "https://atlaslastmile.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Summit Freight Brokers",
+   "domain": "summitfb.com",
+   "industry": "Logistics",
+   "signals": [
+    {
+     "text": "Acquired a regional brokerage",
+     "url": "https://summitfb.com/news/1"
+    },
+    {
+     "text": "Publicly exploring digital freight matching",
+     "url": "https://summitfb.com/news/2"
+    }
+   ]
+  },
+  {
+   "name": "Copperline Warehousing",
+   "domain": "copperlinewh.com",
+   "industry": "Logistics",
+   "signals": [
+    {
+     "text": "Broke ground on a 500,000 sq ft fulfilment centre",
+     "url": "https://copperlinewh.com/news/1"
+    },
+    {
+     "text": "COO named in a press release on automation investment",
+     "url": "https://copperlinewh.com/news/2"
+    }
+   ]
+  }
+ ],
+ "prospects": [
+  {
+   "name": "Maya Okafor",
+   "role": "VP Sales",
+   "company": "Lumenstack"
+  },
+  {
+   "name": "Daniel Reyes",
+   "role": "CTO",
+   "company": "Lumenstack"
+  },
+  {
+   "name": "Priya Nair",
+   "role": "Head of Revenue Operations",
+   "company": "Brightpath Analytics"
+  },
+  {
+   "name": "Tom Albrecht",
+   "role": "CEO",
+   "company": "Brightpath Analytics"
+  },
+  {
+   "name": "Sofia Lindqvist",
+   "role": "CTO",
+   "company": "Corvid Cloud"
+  },
+  {
+   "name": "Ben Hartley",
+   "role": "Head of Partnerships",
+   "company": "Corvid Cloud"
+  },
+  {
+   "name": "Alisha Grant",
+   "role": "Chief Revenue Officer",
+   "company": "Fernwood Software"
+  },
+  {
+   "name": "Marcus Webb",
+   "role": "Founder & CEO",
+   "company": "Fernwood Software"
+  },
+  {
+   "name": "Elena Petrova",
+   "role": "Head of Growth",
+   "company": "Quillbase"
+  },
+  {
+   "name": "Jonas Keller",
+   "role": "VP Engineering",
+   "company": "Quillbase"
+  },
+  {
+   "name": "Hannah Cho",
+   "role": "VP Customer Success",
+   "company": "Tessellate Labs"
+  },
+  {
+   "name": "Ravi Menon",
+   "role": "Chief Product Officer",
+   "company": "Tessellate Labs"
+  },
+  {
+   "name": "Claire Dubois",
+   "role": "CEO",
+   "company": "Nimbus Ledger"
+  },
+  {
+   "name": "Omar Haddad",
+   "role": "Head of Sales",
+   "company": "Nimbus Ledger"
+  },
+  {
+   "name": "Dr. Lena Fischer",
+   "role": "Chief Digital Officer",
+   "company": "Meridian Care Network"
+  },
+  {
+   "name": "Grace Mwangi",
+   "role": "Director of Operations",
+   "company": "Meridian Care Network"
+  },
+  {
+   "name": "Victor Almeida",
+   "role": "COO",
+   "company": "Halcyon Diagnostics"
+  },
+  {
+   "name": "Dr. Nia Thompson",
+   "role": "Chief Medical Officer",
+   "company": "Halcyon Diagnostics"
+  },
+  {
+   "name": "Samuel Ortiz",
+   "role": "VP Strategy",
+   "company": "Willowbrook Health"
+  },
+  {
+   "name": "Julia Park",
+   "role": "Director of Patient Access",
+   "company": "Willowbrook Health"
+  },
+  {
+   "name": "Anders Holm",
+   "role": "Chief Operating Officer",
+   "company": "Cedar Point Pharmacy Group"
+  },
+  {
+   "name": "Tara Singh",
+   "role": "Head of Supply Chain",
+   "company": "Cedar Point Pharmacy Group"
+  },
+  {
+   "name": "Naomi Brooks",
+   "role": "VP Operations",
+   "company": "Aurora Behavioral Partners"
+  },
+  {
+   "name": "Felix Romano",
+   "role": "CIO",
+   "company": "Aurora Behavioral Partners"
+  },
+  {
+   "name": "Dr. Ibrahim Sayed",
+   "role": "CIO",
+   "company": "Northstar Imaging"
+  },
+  {
+   "name": "Michelle Tran",
+   "role": "Director of Radiology Operations",
+   "company": "Northstar Imaging"
+  },
+  {
+   "name": "Oliver Grant",
+   "role": "Director of Scheduling Technology",
+   "company": "Pinecrest Home Health"
+  },
+  {
+   "name": "Zainab Bello",
+   "role": "CEO",
+   "company": "Pinecrest Home Health"
+  },
+  {
+   "name": "Carlos Vega",
+   "role": "COO",
+   "company": "Harbor Freight Dynamics"
+  },
+  {
+   "name": "Ingrid Larsen",
+   "role": "Head of Analytics",
+   "company": "Harbor Freight Dynamics"
+  },
+  {
+   "name": "Peter Novak",
+   "role": "Director of Fleet Technology",
+   "company": "Keystone Cold Chain"
+  },
+  {
+   "name": "Aiko Tanaka",
+   "role": "VP Operations",
+   "company": "Keystone Cold Chain"
+  },
+  {
+   "name": "Dana Whitfield",
+   "role": "CTO",
+   "company": "Redline Parcel"
+  },
+  {
+   "name": "Leo Marchetti",
+   "role": "Head of Carrier Partnerships",
+   "company": "Atlas Last Mile"
+  },
+  {
+   "name": "Rhea Kapoor",
+   "role": "Managing Director",
+   "company": "Summit Freight Brokers"
+  },
+  {
+   "name": "Gareth Doyle",
+   "role": "COO",
+   "company": "Copperline Warehousing"
+  }
+ ]
+}
