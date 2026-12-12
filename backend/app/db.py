@@ -37,3 +37,7 @@ def init_db() -> None:
     from app import models  # noqa: F401  (register tables)
 
     Base.metadata.create_all(engine)
+
+
+def get_session_factory():
+    return SessionLocal

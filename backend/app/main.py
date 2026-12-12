@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.db import init_db
 from app.mcp_server import build_mcp
 from app.observability import init_langfuse
-from app.routes import auth
+from app.routes import auth, runs
 from app.security import require_auth
 
 
@@ -66,6 +66,7 @@ def health() -> dict:
 
 
 protected = APIRouter(prefix="/api", dependencies=[Depends(require_auth)])
+protected.include_router(runs.router)
 
 
 @protected.get("/campaigns")

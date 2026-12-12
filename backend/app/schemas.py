@@ -73,3 +73,13 @@ class RunEventOut(BaseModel):
 
 class JudgeVerdict(BaseModel):
     unsupported_claims: list[str] = []
+
+
+class RunOut(BaseModel):
+    id: str
+    campaign_id: str
+    status: str
+    steps_used: int
+    tokens_used: int
+    error: str | None = None
+    events: list[RunEventOut] = []
