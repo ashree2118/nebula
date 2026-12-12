@@ -28,8 +28,7 @@ export default function ProspectPage({ params }: { params: Promise<{ id: string;
     }
   }
   const draft = p?.latest_draft;
-  const post = (path: string, body?: unknown) =>
-    apiFetch(path, { method: path.includes("drafts") && body ? "PATCH" : "POST", body: body ? JSON.stringify(body) : undefined });
+  const post = (path: string) => apiFetch(path, { method: "POST" });
 
   async function redraft() {
     setRedrafting(true);
