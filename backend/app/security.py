@@ -37,3 +37,45 @@ def require_auth(authorization: str | None = Header(default=None)) -> None:
         raise HTTPException(status_code=401, detail="Missing token")
     if not verify_token(authorization[7:].strip()):
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+
+# --- usage controls -------------------------------------------------------
+import collections
+from datetime import datetime, timezone
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+RUNS_PER_HOUR = 5
+_hits: dict[str, collections.deque] = collections.defaultdict(collections.deque)
+
+
+def reset_rate_limits() -> None:
+    _hits.clear()
+
+
+def check_rate_limit(ip: str) -> None:
+    """In-memory sliding window; fine for the single-instance demo deployment."""
+    now = time.time()
+    q = _hits[ip]
+    while q and now - q[0] > 3600:
+        q.popleft()
+    if len(q) >= RUNS_PER_HOUR:
+        raise HTTPException(status_code=429, detail="Run limit reached (5 per hour). Try later.")
+    q.append(now)
+
+
+def check_token_cap(db: Session) -> None:
+    from app.models import UsageLog
+
+    today = datetime.now(timezone.utc).date()
+    used = db.scalar(select(func.coalesce(func.sum(UsageLog.tokens), 0)).where(UsageLog.day == today))
+    if used >= get_settings().daily_token_cap:
+        raise HTTPException(status_code=429, detail="Daily token budget exhausted.")
+
+
+def record_usage(db: Session, run_id: str | None, tokens: int) -> None:
+    from app.models import UsageLog
+
+    db.add(UsageLog(run_id=run_id, tokens=tokens))
+    db.commit()

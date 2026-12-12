@@ -9,6 +9,7 @@ from starlette.routing import Route
 from app.config import get_settings
 from app.db import init_db
 from app.mcp_server import build_mcp
+from app.observability import init_langfuse
 from app.routes import auth
 from app.security import require_auth
 
@@ -39,6 +40,7 @@ mcp_gate = McpGate()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    init_langfuse()
     server = build_mcp()
     mcp_gate.app = server.streamable_http_app()
     async with server.session_manager.run():
