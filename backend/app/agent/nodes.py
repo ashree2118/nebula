@@ -294,7 +294,9 @@ async def draft(state: RunState, deps: Deps) -> dict:
             f"What we offer: {campaign['offering']}\nFocus: {q.message_focus}\n"
             f"Why now: {q.why_now}\n\nEvidence:\n{_evidence_block(p)}\n\n"
             "Only make claims about them or their company that the evidence supports, and put "
-            "the ids of the evidence you used in cited_evidence_ids.")},
+            "the ids of the evidence you used in cited_evidence_ids."
+            + (f"\nReviewer instruction for this draft: {state['instruction']}"
+               if state.get("instruction") else ""))},
     ]
     d, usage = await deps.llm.structured(deps.strong_model, messages, Draft, name="draft")
     deps.usage += usage

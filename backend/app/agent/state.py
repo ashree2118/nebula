@@ -31,6 +31,7 @@ class RunState(TypedDict, total=False):
     idx: int
     steps: int
     cancelled: bool
+    instruction: str
 
 
 Emit = Callable[[str, dict], Awaitable[None]]
