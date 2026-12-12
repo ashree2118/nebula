@@ -43,3 +43,8 @@ def cap_qualification(q: Qualification, evidence_count: int) -> Qualification:
             "insufficient_evidence": True,
         }
     )
+
+
+def unwrap_untrusted(text: str) -> str:
+    """Remove the untrusted-content delimiters (used when storing snippets as evidence)."""
+    return text.replace(OPEN, "").replace(CLOSE, "").strip()
