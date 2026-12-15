@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     database_url: str = "sqlite:///./nebula.db"
     app_password: str = "change-me"
@@ -14,14 +14,24 @@ class Settings(BaseSettings):
     mcp_api_key: str = "change-me-mcp"
     mcp_url: str = ""
     groq_api_key: str = ""
-    groq_model_strong: str = "llama-3.3-70b-versatile"
-    groq_model_fast: str = "llama-3.1-8b-instant"
+    groq_model_strong: str = "openai/gpt-oss-120b"
+    groq_model_fast: str = "openai/gpt-oss-20b"
     tavily_api_key: str = ""
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = "https://cloud.langfuse.com"
     cors_origins: str = "http://localhost:3000"
     daily_token_cap: int = 300000
+    groq_tpm_budget: int = 6500  # Groq free tier allows 8000 tokens/min per model; 0 disables pacing
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """Providers hand out postgres:// or postgresql://; we use the psycopg 3 driver."""
+        url = self.database_url
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
 
     @property
     def cors_origin_list(self) -> list[str]:

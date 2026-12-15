@@ -69,10 +69,17 @@ async def test_chat_retries_once_on_429():
     assert res.message["content"] == "hi" and len(c.calls) == 2 and res.usage.prompt_tokens == 10
 
 
-async def test_chat_raises_llmerror_after_two_429():
-    llm, _ = _llm([_rate_limit(), _rate_limit()])
+async def test_chat_raises_llmerror_after_three_429():
+    llm, c = _llm([_rate_limit(), _rate_limit(), _rate_limit()])
     with pytest.raises(LLMError):
         await llm.chat("m", [{"role": "user", "content": "x"}])
+    assert len(c.calls) == 3
+
+
+async def test_chat_succeeds_on_third_attempt_after_two_429():
+    llm, c = _llm([_rate_limit(), _rate_limit(), _resp("ok")])
+    res = await llm.chat("m", [{"role": "user", "content": "x"}])
+    assert res.message["content"] == "ok" and len(c.calls) == 3
 
 
 async def test_chat_returns_tool_calls_as_dicts():
@@ -107,3 +114,40 @@ async def test_other_bad_request_is_not_retried():
     with pytest.raises(LLMError):
         await llm.chat("m", [{"role": "user", "content": "x"}])
     assert len(c.calls) == 1
+
+
+async def test_pacer_waits_when_token_budget_for_the_minute_is_spent():
+    sleeps = []
+    now = [1000.0]
+
+    async def fake_sleep(s):
+        sleeps.append(s)
+        now[0] += s
+
+    c = FakeClient([_resp("{}", pt=10, ct=5), _resp("{}", pt=1, ct=1)])
+    llm = LLM(client=c, backoff_seconds=0, tpm_budget=10, clock=lambda: now[0], sleeper=fake_sleep)
+    await llm.chat("m", [{"role": "user", "content": "x"}])
+    assert sleeps == []  # nothing spent yet
+    now[0] += 5
+    await llm.chat("m", [{"role": "user", "content": "x"}])
+    assert len(sleeps) == 1 and 50 <= sleeps[0] <= 60  # waits for the 15 spent tokens to age out
+
+
+async def test_pacer_disabled_by_default():
+    sleeps = []
+
+    async def fake_sleep(s):
+        sleeps.append(s)
+
+    c = FakeClient([_resp("{}"), _resp("{}")])
+    llm = LLM(client=c, backoff_seconds=0, sleeper=fake_sleep)
+    await llm.chat("m", [{"role": "user", "content": "x"}])
+    await llm.chat("m", [{"role": "user", "content": "x"}])
+    assert sleeps == []
+
+
+async def test_gpt_oss_requests_use_low_reasoning_effort():
+    llm, c = _llm([_resp("ok"), _resp("ok")])
+    await llm.chat("openai/gpt-oss-120b", [{"role": "user", "content": "x"}])
+    await llm.chat("some/other-model", [{"role": "user", "content": "x"}])
+    assert c.calls[0]["reasoning_effort"] == "low" and "reasoning_effort" not in c.calls[1]

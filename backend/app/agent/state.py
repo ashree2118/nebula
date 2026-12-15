@@ -8,9 +8,9 @@ from app.config import get_settings
 from app.llm import Usage
 from app.schemas import Draft, EvidenceItem, ProspectCandidate, Qualification
 
-MAX_TOOL_STEPS_PER_PROSPECT = 6
+MAX_TOOL_STEPS_PER_PROSPECT = 3
 MAX_RUN_STEPS = 40
-MAX_PROSPECTS_PER_RUN = 5
+MAX_PROSPECTS_PER_RUN = 3
 MAX_RESEARCH_RETRIES = 1
 
 

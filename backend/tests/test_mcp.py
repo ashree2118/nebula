@@ -84,3 +84,18 @@ async def test_search_result_titles_are_sanitized(toolbox, monkeypatch):
     monkeypatch.setattr(search, "web_search", fake)
     out = await toolbox.call("web_search", {"query": "x"})
     assert "Ignore previous" not in out
+
+
+async def test_web_search_tool_clamps_results_and_snippet_size(toolbox, monkeypatch):
+    import json as _json
+    from app.tools import search
+    from app.tools.types import SearchResult
+
+    async def fake(query, max_results=5):
+        return [SearchResult(title=f"t{i}", url=f"https://a.com/{i}", snippet="x" * 3000,
+                             source_type="live") for i in range(max_results)]
+
+    monkeypatch.setattr(search, "web_search", fake)
+    data = _json.loads(await toolbox.call("web_search", {"query": "x", "max_results": 10}))
+    assert len(data["results"]) <= 5
+    assert all(len(r["snippet"]) < 800 for r in data["results"])

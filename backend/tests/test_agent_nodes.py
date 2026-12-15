@@ -1,6 +1,7 @@
 import json
 
 from app.agent import nodes
+from app.agent.state import MAX_PROSPECTS_PER_RUN, MAX_TOOL_STEPS_PER_PROSPECT
 from app.agent.state import Deps, ProspectWork
 from app.mcp_client import ToolArgsError
 from app.schemas import CandidateList, ProspectCandidate, SearchPlan
@@ -42,7 +43,7 @@ async def test_plan_returns_queries():
     assert deps.usage.total == 15 and events[0][0] == "step_started"
 
 
-async def test_discover_dedupes_and_caps_at_five():
+async def test_discover_dedupes_and_caps_prospects():
     cands = [cand(f"P{i}", f"Co{i}") for i in range(7)] + [cand("p0", "co0")]  # dup (case)
     llm = FakeLLM(chat=[tool_msg("web_search", {"query": "q"}), text_msg("done")],
                   structured=[CandidateList(candidates=cands)])
@@ -50,7 +51,7 @@ async def test_discover_dedupes_and_caps_at_five():
     deps, events = make_deps(llm, tb)
     out = await nodes.discover({"campaign": CAMPAIGN, "queries": ["q"], "steps": 0}, deps)
     names = [p.candidate.name for p in out["prospects"]]
-    assert len(names) == 5 and len(set(n.lower() for n in names)) == 5
+    assert len(names) == MAX_PROSPECTS_PER_RUN and len(set(n.lower() for n in names)) == len(names)
     assert out["steps"] == 1
     assert [e for e in events if e[0] == "prospect_update"]
 
@@ -61,7 +62,7 @@ async def test_discover_stops_at_tool_step_limit():
     tb = FakeToolbox({"web_search": search_result()})
     deps, _ = make_deps(llm, tb)
     out = await nodes.discover({"campaign": CAMPAIGN, "queries": ["q"], "steps": 0}, deps)
-    assert len(tb.calls) == 6 and out["steps"] == 6 and len(out["prospects"]) == 1
+    assert len(tb.calls) == MAX_TOOL_STEPS_PER_PROSPECT and out["steps"] == MAX_TOOL_STEPS_PER_PROSPECT and len(out["prospects"]) == 1
 
 
 async def test_research_collects_evidence_with_source_type():

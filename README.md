@@ -64,7 +64,7 @@ Browser (Next.js, TS, Tailwind) ── HTTPS + SSE, bearer token ──►  Fast
 | Browser calls the backend directly with a signed bearer token | Proxy through Next.js route handlers | Vercel serverless time limits would cut long SSE runs. Trade-off: CORS config and a public backend URL (hence token + rate/cost limits). |
 | Approval as DB state, not a paused graph | LangGraph interrupt + checkpointer | Approvals happen minutes or days later; a paused graph on free-tier hosting would not survive restarts. |
 | Seed fallback | Live only | A demo must not fail because a search API was slow. Labeled so it is honest. |
-| Groq (Llama 3.x) | Claude / OpenAI | Free tier, fast, OpenAI-compatible. Trade-off: smaller models are weaker at tool calling and strict JSON, which is why every output is validated and retried. |
+| Groq (gpt-oss) | Claude / OpenAI | Free tier, fast, OpenAI-compatible. Trade-off: smaller open models are weaker at tool calling and strict JSON, which is why every output is validated and retried. |
 | `create_all` at startup, no migrations | Alembic | Speed for a 3-day build; fine for a demo, not for production. |
 
 ## Setup

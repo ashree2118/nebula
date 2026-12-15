@@ -19,6 +19,7 @@ SYSTEM_RULES = (
 )
 MAX_EVIDENCE_PER_PROSPECT = 8
 MIN_DRAFT_SCORE = 50
+MAX_TOOL_RESULT_CHARS = 2500  # what the model sees per tool call; evidence uses the full result
 PREVIEW_CHARS = 400
 
 
@@ -88,7 +89,7 @@ async def _tool_loop(deps: Deps, messages: list[dict], allowed: set[str], steps:
             if on_result:
                 on_result(fn, result)
             await deps.emit("tool_result", {"name": fn, "preview": result[:PREVIEW_CHARS]})
-            messages.append({"role": "tool", "tool_call_id": tc["id"], "content": result})
+            messages.append({"role": "tool", "tool_call_id": tc["id"], "content": result[:MAX_TOOL_RESULT_CHARS]})
 
 
 async def discover(state: RunState, deps: Deps) -> dict:
@@ -106,7 +107,7 @@ async def discover(state: RunState, deps: Deps) -> dict:
     if not useful:
         await deps.emit("error", {"message": "Discovery found no results.", "recoverable": True})
         return {"prospects": [], "steps": steps}
-    digest = "\n\n".join(useful)[:8000]
+    digest = "\n\n".join(r[:MAX_TOOL_RESULT_CHARS] for r in useful)[:6000]
     extract = [
         {"role": "system", "content": SYSTEM_RULES},
         {"role": "user", "content": (

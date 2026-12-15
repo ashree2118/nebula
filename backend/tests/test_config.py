@@ -34,3 +34,12 @@ def test_refuses_default_secrets_on_non_sqlite_database(monkeypatch):
     ok = Settings(_env_file=None, database_url="postgresql+psycopg://u:p@h/db",
                   app_password="a", token_secret="b", mcp_api_key="c")
     ok.assert_safe_for_production()
+
+
+@pytest.mark.parametrize("raw", ["postgres://u:p@h/db", "postgresql://u:p@h/db", "postgresql+psycopg://u:p@h/db"])
+def test_database_url_is_normalised_to_psycopg3(raw):
+    assert Settings(_env_file=None, database_url=raw).sqlalchemy_url == "postgresql+psycopg://u:p@h/db"
+
+
+def test_sqlite_url_untouched():
+    assert Settings(_env_file=None, database_url="sqlite:///x.db").sqlalchemy_url == "sqlite:///x.db"

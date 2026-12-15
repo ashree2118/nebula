@@ -12,7 +12,7 @@ class Base(DeclarativeBase):
 
 
 def _make_engine():
-    url = get_settings().database_url
+    url = get_settings().sqlalchemy_url
     if url.startswith("sqlite"):
         kwargs = {"connect_args": {"check_same_thread": False}}
         if url in ("sqlite://", "sqlite:///:memory:"):

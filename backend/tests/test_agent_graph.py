@@ -1,7 +1,7 @@
 import json
 
 from app.agent.graph import run_agent
-from app.agent.state import Deps
+from app.agent.state import MAX_RUN_STEPS, MAX_TOOL_STEPS_PER_PROSPECT, Deps
 from app.llm import LLMError
 from app.schemas import (
     CandidateList, Draft, JudgeVerdict, ProspectCandidate, Qualification, SearchPlan,
@@ -196,10 +196,10 @@ async def test_run_step_limit_ends_graph_cleanly():
 async def test_step_limit_hit_after_discovery_terminates_without_loop():
     # Final review Critical #1: at the run step limit research returned early, qualify re-queued
     # research, and the graph cycled until the recursion limit.
-    llm = FakeLLM(chat=[tool_msg("web_search", {"query": "q"}, f"c{i}") for i in range(6)],
+    llm = FakeLLM(chat=[tool_msg("web_search", {"query": "q"}, f"c{i}") for i in range(MAX_TOOL_STEPS_PER_PROSPECT)],
                   structured=[SearchPlan(queries=["q"]),
                               CandidateList(candidates=[cand("A"), cand("B")])])
-    go, events, done = run(llm, FakeToolbox({"web_search": SEARCH_2}), steps=34)
+    go, events, done = run(llm, FakeToolbox({"web_search": SEARCH_2}), steps=MAX_RUN_STEPS - MAX_TOOL_STEPS_PER_PROSPECT)
     state = await go()  # must not raise GraphRecursionError
     assert statuses(state) == ["skipped_insufficient", "skipped_insufficient"]
     assert len(done) == 2

@@ -1,5 +1,7 @@
 import asyncio
+import collections
 import json
+import time
 from dataclasses import dataclass
 from typing import TypeVar
 
@@ -41,6 +43,7 @@ class ChatResult:
     usage: Usage
 
 
+MAX_ATTEMPTS = 3
 _RETRYABLE = (openai.RateLimitError, openai.APITimeoutError, openai.APIConnectionError)
 
 
@@ -66,9 +69,32 @@ def make_client():
 
 
 class LLM:
-    def __init__(self, client=None, backoff_seconds: float = 2.0):
+    def __init__(self, client=None, backoff_seconds: float = 2.0, tpm_budget: int = 0,
+                 clock=time.monotonic, sleeper=asyncio.sleep):
         self._client = client
         self._backoff = backoff_seconds
+        self._tpm_budget = tpm_budget  # 0 disables pacing
+        self._clock = clock
+        self._sleep = sleeper
+        self._window: collections.deque[tuple[float, int]] = collections.deque()
+
+    async def _pace(self) -> None:
+        """Stay under the provider's tokens-per-minute limit instead of hitting 429s."""
+        if not self._tpm_budget:
+            return
+        now = self._clock()
+        while self._window and now - self._window[0][0] >= 60:
+            self._window.popleft()
+        total = sum(t for _, t in self._window)
+        if total < self._tpm_budget:
+            return
+        wait_until = now
+        for ts, tokens in self._window:
+            total -= tokens
+            wait_until = ts + 60
+            if total < self._tpm_budget:
+                break
+        await self._sleep(min(max(wait_until - now, 0.0), 60.0))
 
     @property
     def client(self):
@@ -79,17 +105,32 @@ class LLM:
     async def _create(self, name: str, **kwargs):
         if observability.is_enabled():
             kwargs["name"] = name
+        if str(kwargs.get("model", "")).startswith("openai/gpt-oss"):
+            kwargs["reasoning_effort"] = "low"  # fewer hidden reasoning tokens on a tight TPM budget
+        await self._pace()
         last: Exception | None = None
-        for attempt in range(2):
+        for attempt in range(MAX_ATTEMPTS):
             try:
-                return await self.client.chat.completions.create(**kwargs)
+                resp = await self.client.chat.completions.create(**kwargs)
+                self._window.append((self._clock(), self._usage(resp).total))
+                return resp
             except Exception as e:  # noqa: BLE001
                 if not _is_retryable(e):
                     raise LLMError(f"{type(e).__name__}: {e}") from e
                 last = e
-                if attempt == 0:
-                    await asyncio.sleep(self._backoff)
-        raise LLMError(f"LLM unavailable after retry: {type(last).__name__}") from last
+                if attempt < MAX_ATTEMPTS - 1:
+                    await asyncio.sleep(self._delay(e))
+        raise LLMError(f"LLM unavailable after retries: {type(last).__name__}") from last
+
+    def _delay(self, e: Exception) -> float:
+        """Groq's free tier limits tokens per minute: honour retry-after, else back off."""
+        if self._backoff == 0:
+            return 0
+        try:
+            hinted = float(e.response.headers.get("retry-after"))  # type: ignore[attr-defined]
+        except (AttributeError, TypeError, ValueError):
+            hinted = self._backoff * 4
+        return min(max(hinted, 1.0), 20.0)
 
     @staticmethod
     def _usage(resp) -> Usage:
@@ -145,5 +186,5 @@ _llm: LLM | None = None
 def get_llm() -> LLM:
     global _llm
     if _llm is None:
-        _llm = LLM()
+        _llm = LLM(tpm_budget=get_settings().groq_tpm_budget)
     return _llm

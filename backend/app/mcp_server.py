@@ -19,11 +19,11 @@ def build_mcp() -> FastMCP:
     async def web_search(query: str, max_results: int = 5) -> str:
         """Search the web for companies, news, hiring and product signals. Falls back to a
         curated seed dataset when live search is unavailable. Each result has a source_type."""
-        results = await search.web_search(query, max_results)
+        results = (await search.web_search(query, max(1, min(max_results, 4))))[:4]
         return json.dumps({"results": [
             {"title": sanitize_untrusted(r.title, max_chars=300), "url": r.url[:500],
              "source_type": r.source_type,
-             "snippet": sanitize_untrusted(r.snippet, max_chars=1500)}
+             "snippet": sanitize_untrusted(r.snippet, max_chars=450)}
             for r in results]})
 
     @mcp.tool()
