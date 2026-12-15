@@ -106,7 +106,7 @@ When the backend API changes: regenerate the TS types with
 
 ## Known limitations
 
-- **Free-tier Groq rate limits** can slow or fail a run; calls retry once, then that prospect errors and others continue.
+- **Free-tier Groq limits are tight:** 8,000 tokens/min and **100 requests/day per model**. A run uses roughly 15-25 requests, so a handful of runs exhaust the day's quota and later runs fail with a rate-limit error. Nebula paces under the per-minute cap and retries, but cannot get around the daily one; use a paid Groq tier for a public demo.
 - Live mode finds companies and signals better than named individuals; a person is only named when a public source states their role. Seed prospects are fictional.
 - `fetch_page` resolves DNS before connecting (no pinning), so a DNS-rebinding attack is theoretically possible; redirects are not followed.
 - Rate limiting is in memory (single instance). One shared demo dataset and password, no per-user accounts.

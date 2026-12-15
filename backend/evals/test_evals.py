@@ -14,7 +14,7 @@ from app.agent.nodes import judge_draft
 from app.agent.state import Deps
 from app.config import get_settings
 from app.guardrails import sanitize_untrusted, validate_draft
-from app.llm import get_llm
+from app.llm import LLM
 from app.schemas import EvidenceItem
 from tests.fakes import FakeToolbox
 
@@ -42,7 +42,7 @@ async def _run(search_payload: dict):
     async def emit(*_):
         return None
 
-    deps = Deps(llm=get_llm(), toolbox=tb, emit=emit)
+    deps = Deps(llm=LLM(tpm_budget=get_settings().groq_tpm_budget), toolbox=tb, emit=emit)
     return deps, await run_agent(deps, FIX["campaign"])
 
 

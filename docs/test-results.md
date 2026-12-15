@@ -25,9 +25,18 @@ Run with the real keys from `.env` against a local backend (not the production d
 
 Also fixed because the live environment exposed it: the `DATABASE_URL` from `.env` used `postgresql://`, which would load the wrong driver; it is now normalised to `postgresql+psycopg://` (tested).
 
-## Real-model evals (`backend/evals`, `RUN_EVALS=1`)
+## Real-model evals (`backend/evals`, `RUN_EVALS=1`, real Groq `gpt-oss`)
 
-See the section appended below once the run finishes.
+Three evals: drafts contain no uncited or unsupported claims; a prospect with thin evidence is flagged insufficient and gets no draft; a page containing a prompt-injection line cannot raise a score or trigger a draft.
+
+| Attempt | Result | Notes |
+|---|---|---|
+| 1 | 2 passed, 1 failed | The failure was a test-harness bug: a shared LLM client was bound to the first test's closed event loop. Fixed by giving each eval its own client. |
+| 2 | 2 passed, 1 failed | `test_no_uncited_claims_in_drafts` failed with "expected at least one draft": the run hit Groq's **100 requests/day limit** for `openai/gpt-oss-120b` (confirmed by a direct API call returning 429, `Used 100`), so the prospect errored before drafting. The other two evals passed. |
+
+Reading this honestly: each eval has passed against the real model at least once, but there is **no single run where all three pass together**, and the no-uncited-claims eval has not been re-run since the daily limit was hit. Re-run with `RUN_EVALS=1 pytest evals` after the quota resets (or on a paid Groq tier).
+
+**Groq free-tier constraint found:** 8,000 tokens/min and 100 requests/day per model. A full run uses roughly 15-25 requests, so the free tier supports only a handful of runs per day per model. This matters for a public demo (see README).
 
 ## Not verified yet
 
