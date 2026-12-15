@@ -4,13 +4,23 @@ import { ErrorState } from "@/components/ErrorState";
 import { Spinner } from "@/components/Spinner";
 import type { CampaignOut } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
+import { apiFetch } from "@/lib/api";
 
 export default function CampaignsPage() {
   const { data, error, loading, reload } = useApi<CampaignOut[]>("/api/campaigns");
+
+  async function resetDemo() {
+    if (!window.confirm("Delete all campaigns, prospects, drafts and activity? This cannot be undone.")) return;
+    await apiFetch("/api/admin/reset", { method: "POST" });
+    await reload();
+  }
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Campaigns</h1>
+        <button onClick={resetDemo} className="ml-auto mr-3 text-sm text-slate-500 hover:text-red-700">
+          Reset demo data
+        </button>
         <Link href="/campaigns/new" className="rounded bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">
           New campaign
         </Link>

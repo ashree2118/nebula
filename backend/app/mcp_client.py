@@ -58,7 +58,7 @@ class Toolbox:
 @asynccontextmanager
 async def _http_session():
     s = get_settings()
-    async with streamablehttp_client(s.mcp_url, headers={"X-API-Key": s.mcp_api_key}) as (r, w, _):
+    async with streamablehttp_client(s.mcp_endpoint, headers={"X-API-Key": s.mcp_api_key}) as (r, w, _):
         async with ClientSession(r, w) as session:
             await session.initialize()
             yield session
