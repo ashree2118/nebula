@@ -2,7 +2,6 @@ from langgraph.graph import END, START, StateGraph
 
 from app.agent import nodes
 from app.agent.state import Deps, RunState
-from app.llm import LLMError
 
 TERMINAL_BEFORE_ADVANCE = {"error"}
 
@@ -14,7 +13,7 @@ def _wrap(fn, per_prospect: bool):
             return {"cancelled": True}
         try:
             return await fn(state, deps)
-        except LLMError as e:
+        except Exception as e:  # noqa: BLE001
             if not per_prospect:
                 raise
             p = state["prospects"][state["idx"]]
@@ -38,7 +37,7 @@ def _after_discover(state: RunState):
 def _after_history(state: RunState):
     if state.get("cancelled"):
         return END
-    return "advance" if _cur_status(state) == "skipped_contacted" else "research"
+    return "advance" if _cur_status(state) in ("skipped_contacted", "error") else "research"
 
 
 def _after_research(state: RunState):

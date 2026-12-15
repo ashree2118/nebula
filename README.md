@@ -79,7 +79,7 @@ cd backend
 python -m venv .venv && .venv/Scripts/activate        # or source .venv/bin/activate
 pip install -e ".[dev]"
 uvicorn app.main:app --reload --port 8000
-pytest                                                 # 84 tests, no network or keys needed
+pytest                                                 # 97 tests, no network or keys needed
 
 # frontend
 cd ../frontend
@@ -95,14 +95,14 @@ When the backend API changes: regenerate the TS types with
 
 ### Deploy
 
-- **Backend (Render):** new Web Service from this repo (`render.yaml` / Docker, root dir `backend`). Set `DATABASE_URL` (Neon, `postgresql+psycopg://...`), `APP_PASSWORD`, `GROQ_API_KEY`, `TAVILY_API_KEY`, Langfuse keys, and `CORS_ORIGINS=["https://<your-app>.vercel.app"]`. `MCP_URL` is optional (defaults to loopback on `$PORT`).
+- **Backend (Render):** new Web Service from this repo (`render.yaml` / Docker, root dir `backend`). Set `DATABASE_URL` (Neon, `postgresql+psycopg://...`), `APP_PASSWORD`, `GROQ_API_KEY`, `TAVILY_API_KEY`, Langfuse keys, and `CORS_ORIGINS=https://<your-app>.vercel.app` (comma-separated; JSON list also works). `MCP_URL` is optional (defaults to loopback on `$PORT`).
 - **Frontend (Vercel):** import the repo, root directory `frontend`, env `NEXT_PUBLIC_API_URL=https://<render-service>.onrender.com`.
 
 **Before a demo:** hit `GET /api/health` to wake the free-tier backend, log in, press **Reset demo data** (`POST /api/admin/reset`) for a clean slate.
 
 ## Evals
 
-`backend/evals/` – three checks against the real Groq models (uncited/unsupported claims, thin-evidence handling, prompt-injection page). Run with `RUN_EVALS=1 GROQ_API_KEY=… pytest evals`. LLM output varies; treat a failure as a signal, not flakiness to retry. They are separate from the 84 deterministic unit/integration tests.
+`backend/evals/` – three checks against the real Groq models (uncited/unsupported claims, thin-evidence handling, prompt-injection page). Run with `RUN_EVALS=1 GROQ_API_KEY=… pytest evals`. LLM output varies; treat a failure as a signal, not flakiness to retry. They are separate from the 97 deterministic unit/integration tests.
 
 ## Known limitations
 
@@ -125,13 +125,15 @@ This project was built with **Claude Code** (Claude Sonnet) as a pair-programmer
 3. **MCP session manager can only run once.** A module-level server worked for one startup but would crash on the second (tests start the app repeatedly). Fix: build a fresh server per app startup (`build_mcp()`).
 4. **Deploy-only bug.** The MCP client defaulted to `127.0.0.1:8000`, but Render assigns a different `PORT`. Fixed with a derived `mcp_endpoint` plus a test.
 5. **Next.js production build failed** on dynamic routes (`usePathname` outside `<Suspense>`) even though dev worked; wrapped the nav and auth gate in Suspense.
+6. **Infinite loop at the step limit.** An independent final review found that once the run hit its step cap, `research` returned early, `qualify` re-queued it, and the graph cycled until LangGraph's recursion limit. The earlier test only covered the cap being hit before discovery. Fix: count the skipped attempt and never retry past the cap, with a regression test. Writing a test for per-prospect error isolation then exposed a second bug (a `check_history` failure still routed to `research`).
+7. **Groq-specific failures were not retried.** Groq rejects malformed JSON or tool calls with HTTP 400 (`json_validate_failed`, `tool_use_failed`), which the generic retry logic treated as fatal. Those two codes are now retried once.
 
 ## Repository layout
 
 ```
 backend/app/        main, config, models, schemas, security, guardrails, llm, observability,
                     mcp_server, mcp_client, tools/, agent/ (state, nodes, graph, runner), routes/
-backend/tests/      84 tests (fakes for the LLM and toolbox in tests/fakes.py)
+backend/tests/      97 tests (fakes for the LLM and toolbox in tests/fakes.py)
 backend/evals/      optional real-model evals
 frontend/src/       app/ (pages), components/, lib/ (api, sse, runReducer, generated api-types)
 docs/superpowers/   design doc and implementation plan

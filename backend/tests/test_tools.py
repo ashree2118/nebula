@@ -96,3 +96,19 @@ def test_history_returns_prior_contact(session_factory, monkeypatch):
     rows = history.get_activity_history("acme")
     assert len(rows) == 1 and rows[0]["kind"] == "sent"
     assert history.get_activity_history("other") == []
+
+
+def test_history_matches_company_name_variants(session_factory, monkeypatch):
+    monkeypatch.setattr(history, "SessionLocal", session_factory)
+    with session_factory() as s:
+        s.add(ActivityEvent(company="Acme, Inc.", name="Jo Smith", kind="sent", note="n"))
+        s.commit()
+    assert len(history.get_activity_history("  ACME ", "jo  smith")) == 1
+    assert history.get_activity_history("Acme Industries") == []
+
+
+def test_fetch_strips_nul_bytes():
+    from app.tools.fetch import _Text
+    p = _Text()
+    p.feed("<p>a\x00b</p>")
+    assert all("\x00" not in x for x in p.parts)

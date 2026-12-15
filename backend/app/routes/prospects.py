@@ -67,8 +67,9 @@ async def _redraft_events(prospect_id: str, instruction: str | None, llm: LLM, s
                                    cited_evidence_ids=work.draft.cited_evidence_ids,
                                    status="pending_review"))
                 s.commit()
-                if deps.usage.total:
-                    record_usage(s, None, deps.usage.total)
+    if deps.usage.total:  # count tokens even when the redraft failed
+        with session_factory() as s:
+            record_usage(s, None, deps.usage.total)
     await emit("done", {"status": status, "tokens": deps.usage.total})
     for e in events:
         yield e
@@ -80,6 +81,10 @@ def redraft(prospect_id: str, body: RedraftIn, request: Request, db: Session = D
             llm: LLM = Depends(get_llm), session_factory=Depends(get_session_factory)):
     if not db.get(models.Prospect, prospect_id):
         raise HTTPException(404, "Prospect not found")
+    latest = db.scalars(select(models.Draft).where(models.Draft.prospect_id == prospect_id)
+                        .order_by(models.Draft.version.desc())).first()
+    if latest and latest.status in ("approved", "sent"):
+        raise HTTPException(409, f"Latest draft is {latest.status}; a new draft would bypass that decision.")
     check_rate_limit(client_ip(request))
     check_token_cap(db)
     return sse(_redraft_events(prospect_id, body.instruction, llm, session_factory))

@@ -83,3 +83,27 @@ async def test_chat_returns_tool_calls_as_dicts():
     assert res.message["tool_calls"][0] == {
         "id": "c1", "type": "function",
         "function": {"name": "web_search", "arguments": '{"query":"q"}'}}
+
+
+def _bad_request(msg):
+    req = httpx.Request("POST", "http://x")
+    return openai.BadRequestError(msg, response=httpx.Response(400, request=req), body=None)
+
+
+async def test_groq_json_validate_failed_is_retried_once():
+    llm, c = _llm([_bad_request("json_validate_failed: Failed to generate JSON"), _resp('{"a": 1}')])
+    out, _ = await llm.structured("m", [{"role": "user", "content": "x"}], Out)
+    assert out.a == 1 and len(c.calls) == 2
+
+
+async def test_groq_tool_use_failed_is_retried_once():
+    llm, c = _llm([_bad_request("tool_use_failed: bad tool call"), _resp("ok")])
+    res = await llm.chat("m", [{"role": "user", "content": "x"}])
+    assert res.message["content"] == "ok" and len(c.calls) == 2
+
+
+async def test_other_bad_request_is_not_retried():
+    llm, c = _llm([_bad_request("model_not_found")])
+    with pytest.raises(LLMError):
+        await llm.chat("m", [{"role": "user", "content": "x"}])
+    assert len(c.calls) == 1

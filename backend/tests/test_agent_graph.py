@@ -191,3 +191,29 @@ async def test_run_step_limit_ends_graph_cleanly():
     go, events, _ = run(llm, FakeToolbox(), steps=40)
     state = await go()
     assert state["prospects"] == []
+
+
+async def test_step_limit_hit_after_discovery_terminates_without_loop():
+    # Final review Critical #1: at the run step limit research returned early, qualify re-queued
+    # research, and the graph cycled until the recursion limit.
+    llm = FakeLLM(chat=[tool_msg("web_search", {"query": "q"}, f"c{i}") for i in range(6)],
+                  structured=[SearchPlan(queries=["q"]),
+                              CandidateList(candidates=[cand("A"), cand("B")])])
+    go, events, done = run(llm, FakeToolbox({"web_search": SEARCH_2}), steps=34)
+    state = await go()  # must not raise GraphRecursionError
+    assert statuses(state) == ["skipped_insufficient", "skipped_insufficient"]
+    assert len(done) == 2
+
+
+async def test_non_llm_exception_on_one_prospect_does_not_stop_others():
+    llm = FakeLLM(
+        chat=[tool_msg("web_search", {"query": "q"}), text_msg("d"),
+              tool_msg("web_search", {"query": "q"}), text_msg("r2")],
+        structured=[SearchPlan(queries=["q"]), CandidateList(candidates=[cand("A"), cand("B")]),
+                    qual(), draft(), OK])
+    hist_ok = json.dumps({"history": []})
+    tb = FakeToolbox({"web_search": SEARCH_2,
+                      "get_activity_history": [RuntimeError("mcp transport down"), hist_ok]})
+    go, events, done = run(llm, tb)
+    state = await go()
+    assert statuses(state) == ["error", "drafted"]

@@ -159,3 +159,12 @@ def test_redraft_creates_new_version_and_rejects_old(client, auth_headers, seede
     with session_factory() as s:
         drafts = s.scalars(select(Draft).order_by(Draft.version)).all()
     assert [(d.version, d.status) for d in drafts] == [(1, "rejected"), (2, "pending_review")]
+
+
+def test_redraft_blocked_once_draft_approved(client, auth_headers, seeded, session_factory):
+    client.post(f"/api/drafts/{seeded['draft']}/approve", headers=auth_headers)
+    llm = FakeLLM()
+    app.dependency_overrides[get_llm] = lambda: llm
+    app.dependency_overrides[db.get_session_factory] = lambda: session_factory
+    r = client.post(f"/api/prospects/{seeded['prospect']}/redraft", json={}, headers=auth_headers)
+    assert r.status_code == 409 and llm.structured_calls == []

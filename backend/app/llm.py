@@ -44,7 +44,13 @@ class ChatResult:
 _RETRYABLE = (openai.RateLimitError, openai.APITimeoutError, openai.APIConnectionError)
 
 
+_GROQ_TRANSIENT_400 = ("json_validate_failed", "tool_use_failed")
+
+
 def _is_retryable(e: Exception) -> bool:
+    if isinstance(e, openai.BadRequestError):
+        # Groq rejects malformed model output (bad JSON / bad tool call) with a 400; a retry usually fixes it.
+        return any(code in str(e) for code in _GROQ_TRANSIENT_400)
     return isinstance(e, _RETRYABLE) or (
         isinstance(e, openai.APIStatusError) and e.status_code >= 500)
 
@@ -55,7 +61,8 @@ def make_client():
         from langfuse.openai import AsyncOpenAI
     else:
         from openai import AsyncOpenAI
-    return AsyncOpenAI(api_key=s.groq_api_key or "missing", base_url=GROQ_BASE_URL, timeout=45.0)
+    return AsyncOpenAI(api_key=s.groq_api_key or "missing", base_url=GROQ_BASE_URL, timeout=45.0,
+                       max_retries=0)
 
 
 class LLM:

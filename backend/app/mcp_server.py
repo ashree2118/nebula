@@ -21,7 +21,8 @@ def build_mcp() -> FastMCP:
         curated seed dataset when live search is unavailable. Each result has a source_type."""
         results = await search.web_search(query, max_results)
         return json.dumps({"results": [
-            {"title": r.title, "url": r.url, "source_type": r.source_type,
+            {"title": sanitize_untrusted(r.title, max_chars=300), "url": r.url[:500],
+             "source_type": r.source_type,
              "snippet": sanitize_untrusted(r.snippet, max_chars=1500)}
             for r in results]})
 

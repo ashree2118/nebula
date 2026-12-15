@@ -74,6 +74,12 @@ async def execute_run(run_id: str, campaign: dict, deps_factory: DepsFactory,
                 record_usage(s, run_id, deps.usage.total)
 
     async def body() -> None:
+        try:
+            await _body()
+        finally:
+            queue.put_nowait(None)  # always unblock the consumer, even if emit/finalize raised
+
+    async def _body() -> None:
         status, steps, error = "completed", 0, None
         try:
             await emit("run_started", {"run_id": run_id})
@@ -89,7 +95,6 @@ async def execute_run(run_id: str, campaign: dict, deps_factory: DepsFactory,
                                  "recoverable": False})
         finalize(status, steps, error)
         await emit("done", {"status": status, "tokens": deps.usage.total, "steps": steps})
-        queue.put_nowait(None)
 
     task = asyncio.create_task(body())
     try:

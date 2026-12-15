@@ -39,6 +39,7 @@ mcp_gate = McpGate()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    get_settings().assert_safe_for_production()
     init_db()
     init_langfuse()
     server = build_mcp()
@@ -51,7 +52,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Nebula", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=get_settings().cors_origins,
+    allow_origins=get_settings().cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )

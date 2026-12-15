@@ -124,6 +124,10 @@ async def discover(state: RunState, deps: Deps) -> dict:
         if key in seen:
             continue
         seen.add(key)
+        c = c.model_copy(update={
+            "name": c.name[:200], "company": c.company[:200],
+            "role": c.role[:200] if c.role else c.role,
+            "company_domain": c.company_domain[:200] if c.company_domain else c.company_domain})
         prospects.append(ProspectWork(candidate=c))
         if len(prospects) >= MAX_PROSPECTS_PER_RUN:
             break
@@ -162,6 +166,7 @@ async def research(state: RunState, deps: Deps) -> dict:
         return {"cancelled": True, "steps": steps}
     if steps >= MAX_RUN_STEPS:
         await deps.emit("error", {"message": "Run step limit reached.", "recoverable": True})
+        p.research_attempts += 1
         return {"steps": steps}
     c = p.candidate
     messages = [
@@ -254,8 +259,9 @@ async def qualify(state: RunState, deps: Deps) -> dict:
     q = cap_qualification(q, len(p.evidence))
     p.qualification = q
     if q.insufficient_evidence:
-        p.status = ("researching" if p.research_attempts < 1 + MAX_RESEARCH_RETRIES
-                    else "skipped_insufficient")
+        can_retry = (p.research_attempts < 1 + MAX_RESEARCH_RETRIES
+                     and state.get("steps", 0) < MAX_RUN_STEPS)
+        p.status = "researching" if can_retry else "skipped_insufficient"
     elif q.score < MIN_DRAFT_SCORE:
         p.status = "low_score"
     else:

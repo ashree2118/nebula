@@ -14,8 +14,18 @@ _INJECTION = re.compile(
 )
 
 
+_DELIM = re.compile(r"<\s*/?\s*untrusted_content\s*>", re.IGNORECASE)
+
+
+def _strip_delimiters(text: str) -> str:
+    prev = None
+    while prev != text:  # repeat so nested fragments cannot reassemble into a delimiter
+        prev, text = text, _DELIM.sub("", text)
+    return text
+
+
 def sanitize_untrusted(text: str, max_chars: int = 8000) -> str:
-    text = text.replace(OPEN, "").replace(CLOSE, "")
+    text = _strip_delimiters(text.replace("\x00", ""))
     kept = [ln for ln in text.splitlines() if not _INJECTION.search(ln)]
     body = "\n".join(kept)[:max_chars]
     return f"{OPEN}{body}{CLOSE}"

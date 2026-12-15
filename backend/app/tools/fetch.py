@@ -47,7 +47,7 @@ class _Text(HTMLParser):
 
     def handle_data(self, data):
         if not self._skip and data.strip():
-            self.parts.append(data.strip())
+            self.parts.append(data.replace("\x00", "").strip())
 
 
 def _check_url(url: str) -> str | None:
@@ -93,7 +93,7 @@ async def fetch_page(url: str) -> FetchResult:
                         truncated = True
                         break
         parser = _Text()
-        parser.feed(b"".join(chunks).decode("utf-8", errors="ignore"))
+        parser.feed(b"".join(chunks).decode("utf-8", errors="ignore").replace("\x00", ""))
         text = " ".join(parser.parts)
         if len(text) > MAX_TEXT_CHARS:
             text, truncated = text[:MAX_TEXT_CHARS], True
