@@ -6,11 +6,11 @@ Built for the Nebula9.ai Full Stack GenAI Intern assignment.
 
 > Outreach isn't a copywriting problem, it's a research and decision problem. For every prospect Nebula answers: *why selected, what evidence, why now, what to focus on, how confident.* If it can't find enough reliable information it says so instead of inventing personalization.
 
-- **Sample data:** a new visitor sees a landing page; after sign-in the empty campaign list offers "Load sample data" (a recorded run plus one hand-written sample draft, labelled in the code as sample content, not agent output).
+- **Sample data:** a new visitor sees a landing page; after opening the demo the empty campaign list offers "Load sample data" (a recorded run plus one hand-written sample draft, labelled in the code as sample content, not agent output).
 - **Live app:** https://nebula-eight-mauve.vercel.app (no sign-up or password; the first load can take up to a minute while the free-tier backend wakes)
 - **Backend API:** https://nebula-h8cy.onrender.com (`/api/health`)
 - **Source:** https://github.com/ashree2118/nebula
-- **Demo video:** `<add link>`
+- **Demo video:** https://drive.google.com/file/d/12ApyRNmuJxcBm98lyLku6BJo9Vxq3Q5_/view?usp=sharing
 
 ## What it does
 
