@@ -187,3 +187,17 @@ def test_seed_demo_loads_sample_campaign_once(client, auth_headers):
 
 def test_seed_demo_requires_auth(client):
     assert client.post("/api/admin/seed-demo").status_code == 401
+
+
+def test_successful_redraft_clears_a_draft_failed_prospect_status(client, auth_headers, seeded, session_factory):
+    with session_factory() as s:
+        s.get(Prospect, seeded["prospect"]).status = "draft_failed"
+        s.commit()
+    llm = FakeLLM(structured=[
+        DraftS(subject="Fresh", body="Congrats on the Series B. " * 5, cited_evidence_ids=["e1"]),
+        JudgeVerdict()])
+    app.dependency_overrides[get_llm] = lambda: llm
+    app.dependency_overrides[db.get_session_factory] = lambda: session_factory
+    assert client.post(f"/api/prospects/{seeded['prospect']}/redraft", json={}, headers=auth_headers).status_code == 200
+    with session_factory() as s:
+        assert s.get(Prospect, seeded["prospect"]).status == "drafted"

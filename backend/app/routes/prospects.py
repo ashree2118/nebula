@@ -66,6 +66,7 @@ async def _redraft_events(prospect_id: str, instruction: str | None, llm: LLM, s
                                    subject=work.draft.subject, body=work.draft.body,
                                    cited_evidence_ids=work.draft.cited_evidence_ids,
                                    status="pending_review"))
+                s.get(models.Prospect, prospect_id).status = "drafted"
                 s.commit()
     if deps.usage.total:  # count tokens even when the redraft failed
         with session_factory() as s:

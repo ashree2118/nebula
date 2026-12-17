@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { ProspectDetail } from "@/lib/api";
+import { cleanSnippet } from "@/lib/cleanSnippet";
 import { cn } from "@/lib/utils";
 import { SourceBadge } from "./ScoreBadge";
 
@@ -19,7 +20,7 @@ export function EvidenceList({ evidence, cited }: { evidence: ProspectDetail["ev
               <SourceBadge source={e.source_type} />
               {isCited && <span className="font-medium text-accent-foreground">cited in draft</span>}
             </div>
-            <p className="leading-relaxed">{e.snippet}</p>
+            <p className="leading-relaxed">{cleanSnippet(e.snippet)}</p>
             {e.url && (
               <a href={e.url} target="_blank" rel="noreferrer" className="mt-1.5 flex items-center gap-1 truncate text-xs text-brand hover:underline">
                 <ExternalLink className="size-3 shrink-0" />
