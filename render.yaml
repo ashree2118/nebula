@@ -2,6 +2,7 @@ services:
   - type: web
     name: nebula-backend
     runtime: docker
+    plan: free
     rootDir: backend
     healthCheckPath: /api/health
     envVars:
