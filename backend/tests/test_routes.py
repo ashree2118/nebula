@@ -168,3 +168,22 @@ def test_redraft_blocked_once_draft_approved(client, auth_headers, seeded, sessi
     app.dependency_overrides[db.get_session_factory] = lambda: session_factory
     r = client.post(f"/api/prospects/{seeded['prospect']}/redraft", json={}, headers=auth_headers)
     assert r.status_code == 409 and llm.structured_calls == []
+
+
+def test_seed_demo_loads_sample_campaign_once(client, auth_headers):
+    assert client.post("/api/admin/seed-demo", headers=auth_headers).status_code == 200
+    camps = client.get("/api/campaigns", headers=auth_headers).json()
+    assert [c["name"] for c in camps] == ["Heads of Sales at B2B SaaS"]
+    prospects = client.get(f"/api/campaigns/{camps[0]['id']}/prospects", headers=auth_headers).json()
+    by_name = {p["name"]: p for p in prospects}
+    assert by_name["Maya Okafor"]["status"] == "skipped_insufficient"
+    assert by_name["Maya Okafor"]["latest_draft"] is None
+    assert by_name["Omar Haddad"]["latest_draft"]["status"] == "pending_review"
+    assert len(client.get("/api/approvals", headers=auth_headers).json()) == 1
+    # idempotent: a second call must not duplicate anything
+    client.post("/api/admin/seed-demo", headers=auth_headers)
+    assert len(client.get("/api/campaigns", headers=auth_headers).json()) == 1
+
+
+def test_seed_demo_requires_auth(client):
+    assert client.post("/api/admin/seed-demo").status_code == 401
