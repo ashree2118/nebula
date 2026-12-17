@@ -151,3 +151,11 @@ async def test_gpt_oss_requests_use_low_reasoning_effort():
     await llm.chat("openai/gpt-oss-120b", [{"role": "user", "content": "x"}])
     await llm.chat("some/other-model", [{"role": "user", "content": "x"}])
     assert c.calls[0]["reasoning_effort"] == "low" and "reasoning_effort" not in c.calls[1]
+
+
+async def test_groq_failed_to_validate_json_wording_is_retried():
+    # The 400 Groq actually returned in a live run did not contain the literal code "json_validate_failed".
+    msg = "Error code: 400 - Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details."
+    llm, c = _llm([_bad_request(msg), _resp('{"a": 1}')])
+    out, _ = await llm.structured("m", [{"role": "user", "content": "x"}], Out)
+    assert out.a == 1 and len(c.calls) == 2

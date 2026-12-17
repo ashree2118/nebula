@@ -47,7 +47,7 @@ MAX_ATTEMPTS = 3
 _RETRYABLE = (openai.RateLimitError, openai.APITimeoutError, openai.APIConnectionError)
 
 
-_GROQ_TRANSIENT_400 = ("json_validate_failed", "tool_use_failed")
+_GROQ_TRANSIENT_400 = ("json_validate_failed", "tool_use_failed", "Failed to validate JSON", "failed_generation")
 
 
 def _is_retryable(e: Exception) -> bool:

@@ -217,3 +217,22 @@ async def test_non_llm_exception_on_one_prospect_does_not_stop_others():
     go, events, done = run(llm, tb)
     state = await go()
     assert statuses(state) == ["error", "drafted"]
+
+
+async def test_rejected_draft_reason_is_emitted_for_the_reviewer():
+    bad = JudgeVerdict(unsupported_claims=["They raised $50M"])
+    llm = _single([qual(), draft(), bad, draft(), bad])
+    go, events, _ = run(llm, FakeToolbox({"web_search": SEARCH_2}))
+    await go()
+    reasons = [d["message"] for t, d in events if t == "error" and d.get("recoverable")]
+    assert any("draft was rejected" in m and "They raised $50M" in m for m in reasons)
+
+
+async def test_judge_is_told_the_senders_own_offer_is_not_a_claim_to_verify():
+    llm = _single([qual(), draft(), OK])
+    go, _, _ = run(llm, FakeToolbox({"web_search": SEARCH_2}))
+    await go()
+    judge_msgs = next(m for schema, m in llm.structured_calls if schema is JudgeVerdict)
+    text = " ".join(m["content"] for m in judge_msgs)
+    assert CAMPAIGN["offering"] in text  # the offer is provided to the judge as a given
+    assert "describes the sender's own offer" in text  # and exempted from verification
