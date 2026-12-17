@@ -3,17 +3,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getToken } from "@/lib/auth";
 
+/** The landing page ("/") and login are public; everything else needs a token. */
+export const isPublicPath = (path: string) => path === "/" || path.startsWith("/login");
+
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const [ready, setReady] = useState(false);
-  const isLogin = path.startsWith("/login");
+  const isPublic = isPublicPath(path);
 
   useEffect(() => {
-    if (!isLogin && !getToken()) router.replace("/login");
+    if (!isPublic && !getToken()) router.replace("/login");
     else setReady(true);
-  }, [isLogin, router, path]);
+  }, [isPublic, router, path]);
 
-  if (!ready && !isLogin) return null;
+  if (!ready && !isPublic) return null;
   return <>{children}</>;
 }

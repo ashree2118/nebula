@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
+import { AppShell } from "@/components/AppShell";
 import { AuthGate } from "@/components/AuthGate";
-import { Nav } from "@/components/Nav";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Nebula — prospect intelligence & outreach",
@@ -11,16 +14,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <html lang="en" className={inter.variable}>
+      <body className="min-h-screen font-sans">
         <Suspense fallback={null}>
-          <Nav />
-        </Suspense>
-        <main className="mx-auto max-w-6xl px-4 py-6">
-          <Suspense fallback={null}>
+          <AppShell>
             <AuthGate>{children}</AuthGate>
-          </Suspense>
-        </main>
+          </AppShell>
+        </Suspense>
       </body>
     </html>
   );

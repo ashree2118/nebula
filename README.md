@@ -6,6 +6,7 @@ Built for the Nebula9.ai Full Stack GenAI Intern assignment.
 
 > Outreach isn't a copywriting problem, it's a research and decision problem. For every prospect Nebula answers: *why selected, what evidence, why now, what to focus on, how confident.* If it can't find enough reliable information it says so instead of inventing personalization.
 
+- **Sample data:** a new visitor sees a landing page; after sign-in the empty campaign list offers "Load sample data" (a recorded run plus one hand-written sample draft, labelled in the code as sample content, not agent output).
 - **Live app:** `<add Vercel URL>` (demo password: `<add>`)
 - **Demo video:** `<add link>`
 
@@ -79,7 +80,7 @@ cd backend
 python -m venv .venv && .venv/Scripts/activate        # or source .venv/bin/activate
 pip install -e ".[dev]"
 uvicorn app.main:app --reload --port 8000
-pytest                                                 # 97 tests, no network or keys needed
+pytest                                                 # 108 tests, no network or keys needed
 
 # frontend
 cd ../frontend
@@ -102,7 +103,7 @@ When the backend API changes: regenerate the TS types with
 
 ## Evals
 
-`backend/evals/` – three checks against the real Groq models (uncited/unsupported claims, thin-evidence handling, prompt-injection page). Run with `RUN_EVALS=1 GROQ_API_KEY=… pytest evals`. LLM output varies; treat a failure as a signal, not flakiness to retry. They are separate from the 97 deterministic unit/integration tests.
+`backend/evals/` – three checks against the real Groq models (uncited/unsupported claims, thin-evidence handling, prompt-injection page). Run with `RUN_EVALS=1 GROQ_API_KEY=… pytest evals`. LLM output varies; treat a failure as a signal, not flakiness to retry. They are separate from the 108 deterministic unit/integration tests.
 
 ## Known limitations
 
@@ -133,7 +134,7 @@ This project was built with **Claude Code** (Claude Sonnet) as a pair-programmer
 ```
 backend/app/        main, config, models, schemas, security, guardrails, llm, observability,
                     mcp_server, mcp_client, tools/, agent/ (state, nodes, graph, runner), routes/
-backend/tests/      97 tests (fakes for the LLM and toolbox in tests/fakes.py)
+backend/tests/      108 tests (fakes for the LLM and toolbox in tests/fakes.py)
 backend/evals/      optional real-model evals
 frontend/src/       app/ (pages), components/, lib/ (api, sse, runReducer, generated api-types)
 docs/superpowers/   design doc and implementation plan

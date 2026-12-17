@@ -1,6 +1,9 @@
 "use client";
+import { Play, Square } from "lucide-react";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { ErrorState } from "@/components/ErrorState";
+import { PageHeader } from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
 import { ProspectTable } from "@/components/ProspectTable";
 import { ProspectProgressList, RunTimeline } from "@/components/RunTimeline";
 import { Spinner } from "@/components/Spinner";
@@ -55,43 +58,46 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
 
   const running = run.status === "running";
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {campaign.loading && <Spinner />}
       {campaign.error && <ErrorState message={campaign.error} onRetry={campaign.reload} />}
-      {campaign.data && (
-        <div>
-          <h1 className="text-2xl font-semibold">{campaign.data.name}</h1>
-          <p className="mt-1 text-sm text-slate-600">{campaign.data.target_description}</p>
-        </div>
-      )}
+      {campaign.data && <PageHeader title={campaign.data.name} description={campaign.data.target_description} />}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <section className="rounded-[24px] border border-border bg-white p-5 shadow-card">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-medium">Agent run</h2>
+          <h2 className="mr-1 text-base font-semibold">Agent run</h2>
           {!running ? (
-            <button onClick={start} className="rounded bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">
-              {run.status === "error" || run.status === "stopped" ? "Retry run" : "Run agent"}
-            </button>
+            <Button onClick={start} className="rounded-full">
+              <Play /> {run.status === "error" || run.status === "stopped" ? "Retry run" : "Run agent"}
+            </Button>
           ) : (
-            <button onClick={stop} className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">Stop</button>
+            <Button onClick={stop} variant="destructive" className="rounded-full">
+              <Square /> Stop
+            </Button>
           )}
-          {!running && <button onClick={showLastRun} className="text-sm text-slate-500 hover:text-slate-800">Show last run</button>}
+          {!running && (
+            <Button variant="ghost" size="sm" onClick={showLastRun} className="rounded-full text-muted-foreground">
+              Show last run
+            </Button>
+          )}
           {running && <Spinner label="Agent working…" />}
-          {run.status === "done" && <span className="text-sm text-emerald-700">Run complete</span>}
-          {run.status === "stopped" && <span className="text-sm text-amber-700">Stopped</span>}
+          {run.status === "done" && <span className="text-sm font-medium text-success">Run complete</span>}
+          {run.status === "stopped" && <span className="text-sm font-medium text-warning">Stopped</span>}
         </div>
-        {run.status === "error" && run.error && <div className="mt-3"><ErrorState message={run.error} onRetry={start} /></div>}
+        {run.status === "error" && run.error && <div className="mt-4"><ErrorState message={run.error} onRetry={start} /></div>}
         {run.warnings.length > 0 && (
-          <ul className="mt-3 space-y-1 text-xs text-amber-800">{run.warnings.map((w, i) => <li key={i}>⚠ {w}</li>)}</ul>
+          <ul className="mt-3 space-y-1 text-xs text-warning">{run.warnings.map((w, i) => <li key={i}>⚠ {w}</li>)}</ul>
         )}
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
-          <RunTimeline steps={run.steps} />
-          <ProspectProgressList prospects={run.prospects} />
-        </div>
+        {(run.steps.length > 0 || Object.keys(run.prospects).length > 0) && (
+          <div className="mt-5 grid gap-6 border-t border-border pt-5 md:grid-cols-2">
+            <RunTimeline steps={run.steps} />
+            <ProspectProgressList prospects={run.prospects} />
+          </div>
+        )}
       </section>
 
       <section>
-        <h2 className="mb-2 font-medium">Prospects</h2>
+        <h2 className="mb-3 text-base font-semibold">Prospects</h2>
         {prospects.loading && !prospects.data && <Spinner />}
         {prospects.error && <ErrorState message={prospects.error} onRetry={prospects.reload} />}
         {prospects.data && <ProspectTable campaignId={id} prospects={prospects.data} />}

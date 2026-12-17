@@ -1,6 +1,11 @@
 "use client";
+import { Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApiError, login } from "@/lib/api";
 
 export default function LoginPage() {
@@ -24,29 +29,24 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto mt-24 max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-semibold text-indigo-700">Nebula</h1>
-      <p className="mt-1 text-sm text-slate-500">Prospect intelligence with a human approving every message.</p>
-      <form onSubmit={submit} className="mt-6 space-y-3">
-        <label className="block text-sm font-medium" htmlFor="pw">
-          Demo password
-        </label>
-        <input
-          id="pw"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border border-slate-300 px-3 py-2"
-          autoFocus
-        />
-        {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-        <button
-          disabled={busy || !password}
-          className="w-full rounded bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-        >
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-    </div>
+    <Card className="mx-auto mt-[12vh] w-full max-w-sm rounded-[28px] border-white/80 shadow-[0_8px_40px_rgb(20_23_28/0.08)]">
+      <CardContent className="p-8">
+        <span className="mb-5 grid size-11 place-items-center rounded-2xl bg-primary text-primary-foreground">
+          <Sparkles className="size-5" />
+        </span>
+        <h1 className="text-2xl font-semibold tracking-tight">Welcome to Nebula</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Prospect intelligence with a human approving every message.</p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="pw">Demo password</Label>
+            <Input id="pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+          </div>
+          {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+          <Button disabled={busy || !password} className="h-10 w-full rounded-full">
+            {busy ? "Signing in…" : "Sign in"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

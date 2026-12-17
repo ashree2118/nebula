@@ -2,9 +2,23 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorState } from "@/components/ErrorState";
+import { PageHeader } from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { apiFetch, ApiError, type CampaignIn, type CampaignOut } from "@/lib/api";
 
 const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+
+function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
+  );
+}
 
 export default function NewCampaignPage() {
   const router = useRouter();
@@ -41,33 +55,46 @@ export default function NewCampaignPage() {
     }
   }
 
-  const input = "w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm";
-  const label = "mb-1 block text-sm font-medium";
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold">New campaign</h1>
-      <div><label className={label} htmlFor="name">Campaign name</label>
-        <input id="name" required className={input} value={f.name} onChange={set("name")} /></div>
-      <div><label className={label} htmlFor="target">Who are you trying to reach, and why?</label>
-        <textarea id="target" required rows={3} className={input} value={f.target} onChange={set("target")} /></div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div><label className={label} htmlFor="ind">Industries (comma separated)</label>
-          <input id="ind" className={input} value={f.industries} onChange={set("industries")} /></div>
-        <div><label className={label} htmlFor="roles">Roles (comma separated)</label>
-          <input id="roles" className={input} value={f.roles} onChange={set("roles")} /></div>
-        <div><label className={label} htmlFor="size">Company size</label>
-          <input id="size" className={input} value={f.size} onChange={set("size")} /></div>
-        <div><label className={label} htmlFor="geo">Geography</label>
-          <input id="geo" className={input} value={f.geography} onChange={set("geography")} /></div>
-      </div>
-      <div><label className={label} htmlFor="off">What do you offer?</label>
-        <textarea id="off" required rows={3} className={input} value={f.offering} onChange={set("offering")} /></div>
-      <div><label className={label} htmlFor="sender">Sender name</label>
-        <input id="sender" required className={input} value={f.sender} onChange={set("sender")} /></div>
-      {error && <ErrorState message={error} />}
-      <button disabled={busy} className="rounded bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
-        {busy ? "Creating…" : "Create campaign"}
-      </button>
-    </form>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title="New campaign" description="The more specific the audience and offer, the better the research and drafts." />
+      <form onSubmit={submit} className="space-y-5 rounded-[24px] border border-border bg-white p-6 shadow-card">
+        <Field id="name" label="Campaign name">
+          <Input id="name" required value={f.name} onChange={set("name")} />
+        </Field>
+        <Field id="target" label="Who are you trying to reach, and why?">
+          <Textarea id="target" required rows={3} value={f.target} onChange={set("target")} />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="ind" label="Industries (comma separated)">
+            <Input id="ind" value={f.industries} onChange={set("industries")} />
+          </Field>
+          <Field id="roles" label="Roles (comma separated)">
+            <Input id="roles" value={f.roles} onChange={set("roles")} />
+          </Field>
+          <Field id="size" label="Company size">
+            <Input id="size" value={f.size} onChange={set("size")} />
+          </Field>
+          <Field id="geo" label="Geography">
+            <Input id="geo" value={f.geography} onChange={set("geography")} />
+          </Field>
+        </div>
+        <Field id="off" label="What do you offer?">
+          <Textarea id="off" required rows={3} value={f.offering} onChange={set("offering")} />
+        </Field>
+        <Field id="sender" label="Sender name">
+          <Input id="sender" required value={f.sender} onChange={set("sender")} />
+        </Field>
+        {error && <ErrorState message={error} />}
+        <div className="flex justify-end gap-2 border-t border-border pt-5">
+          <Button type="button" variant="outline" className="rounded-full" onClick={() => router.push("/campaigns")}>
+            Cancel
+          </Button>
+          <Button disabled={busy} className="rounded-full">
+            {busy ? "Creating…" : "Create campaign"}
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 }
