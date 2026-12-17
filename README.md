@@ -7,7 +7,9 @@ Built for the Nebula9.ai Full Stack GenAI Intern assignment.
 > Outreach isn't a copywriting problem, it's a research and decision problem. For every prospect Nebula answers: *why selected, what evidence, why now, what to focus on, how confident.* If it can't find enough reliable information it says so instead of inventing personalization.
 
 - **Sample data:** a new visitor sees a landing page; after sign-in the empty campaign list offers "Load sample data" (a recorded run plus one hand-written sample draft, labelled in the code as sample content, not agent output).
-- **Live app:** `<add Vercel URL>` (demo password: `<add>`)
+- **Live app:** https://nebula-eight-mauve.vercel.app (no sign-up or password; the first load can take up to a minute while the free-tier backend wakes)
+- **Backend API:** https://nebula-h8cy.onrender.com (`/api/health`)
+- **Source:** https://github.com/ashree2118/nebula
 - **Demo video:** `<add link>`
 
 ## What it does
@@ -73,14 +75,14 @@ Browser (Next.js, TS, Tailwind) ── HTTPS + SSE, bearer token ──►  Fast
 Prerequisites: Python 3.12, Node 20+. Free accounts: [Groq](https://console.groq.com), [Tavily](https://tavily.com), [Langfuse](https://langfuse.com) (optional), [Neon](https://neon.tech) (production DB), Render and Vercel (deploy).
 
 ```bash
-cp .env.example backend/.env        # fill in GROQ_API_KEY, TAVILY_API_KEY, APP_PASSWORD, secrets
+cp .env.example backend/.env        # fill in GROQ_API_KEY, TAVILY_API_KEY, secrets
 
 # backend
 cd backend
 python -m venv .venv && .venv/Scripts/activate        # or source .venv/bin/activate
 pip install -e ".[dev]"
 uvicorn app.main:app --reload --port 8000
-pytest                                                 # 108 tests, no network or keys needed
+pytest                                                 # 115 tests, no network or keys needed
 
 # frontend
 cd ../frontend
@@ -96,21 +98,21 @@ When the backend API changes: regenerate the TS types with
 
 ### Deploy
 
-- **Backend (Render):** new Web Service from this repo (`render.yaml` / Docker, root dir `backend`). Set `DATABASE_URL` (Neon, `postgresql+psycopg://...`), `APP_PASSWORD`, `GROQ_API_KEY`, `TAVILY_API_KEY`, Langfuse keys, and `CORS_ORIGINS=https://<your-app>.vercel.app` (comma-separated; JSON list also works). `MCP_URL` is optional (defaults to loopback on `$PORT`).
+- **Backend (Render):** new Web Service from this repo (`render.yaml` / Docker, root dir `backend`). Set `DATABASE_URL` (Neon, `postgresql+psycopg://...`), `TOKEN_SECRET`, `MCP_API_KEY`, `GROQ_API_KEY`, `TAVILY_API_KEY`, Langfuse keys, and `CORS_ORIGINS=https://<your-app>.vercel.app` (comma-separated; JSON list also works). `MCP_URL` is optional (defaults to loopback on `$PORT`).
 - **Frontend (Vercel):** import the repo, root directory `frontend`, env `NEXT_PUBLIC_API_URL=https://<render-service>.onrender.com`.
 
 **Before a demo:** hit `GET /api/health` to wake the free-tier backend, log in, press **Reset demo data** (`POST /api/admin/reset`) for a clean slate.
 
 ## Evals
 
-`backend/evals/` – three checks against the real Groq models (uncited/unsupported claims, thin-evidence handling, prompt-injection page). Run with `RUN_EVALS=1 GROQ_API_KEY=… pytest evals`. LLM output varies; treat a failure as a signal, not flakiness to retry. They are separate from the 108 deterministic unit/integration tests.
+`backend/evals/` – three checks against the real Groq models (uncited/unsupported claims, thin-evidence handling, prompt-injection page). Run with `RUN_EVALS=1 GROQ_API_KEY=… pytest evals`. LLM output varies; treat a failure as a signal, not flakiness to retry. They are separate from the 115 deterministic unit/integration tests.
 
 ## Known limitations
 
 - **Free-tier Groq limits are tight:** 8,000 tokens/min and **100 requests/day per model**. A run uses roughly 15-25 requests, so a handful of runs exhaust the day's quota and later runs fail with a rate-limit error. Nebula paces under the per-minute cap and retries, but cannot get around the daily one; use a paid Groq tier for a public demo.
 - Live mode finds companies and signals better than named individuals; a person is only named when a public source states their role. Seed prospects are fictional.
 - `fetch_page` resolves DNS before connecting (no pinning), so a DNS-rebinding attack is theoretically possible; redirects are not followed.
-- Rate limiting is in memory (single instance). One shared demo dataset and password, no per-user accounts.
+- Rate limiting is in memory (single instance). One shared demo dataset, no per-user accounts. The password gate is switched off so the demo opens directly: anyone can use it, limited only by the per-IP run limit and the daily token cap, and anyone can press "Reset demo data". To turn the gate back on, set `REQUIRE_PASSWORD=true` and `APP_PASSWORD` on the backend; the login page then shows the password form automatically, with no frontend change.
 - No Alembic migrations; schema is created at startup.
 - Messages are never sent by Nebula – you copy and send them, then mark them sent.
 - Only the most recent run per campaign can be reloaded in the UI.
@@ -134,7 +136,7 @@ This project was built with **Claude Code** (Claude Sonnet) as a pair-programmer
 ```
 backend/app/        main, config, models, schemas, security, guardrails, llm, observability,
                     mcp_server, mcp_client, tools/, agent/ (state, nodes, graph, runner), routes/
-backend/tests/      108 tests (fakes for the LLM and toolbox in tests/fakes.py)
+backend/tests/      115 tests (fakes for the LLM and toolbox in tests/fakes.py)
 backend/evals/      optional real-model evals
 frontend/src/       app/ (pages), components/, lib/ (api, sse, runReducer, generated api-types)
 docs/superpowers/   design doc and implementation plan

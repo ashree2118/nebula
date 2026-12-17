@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     database_url: str = "sqlite:///./nebula.db"
+    # The shared-password gate is OFF so reviewers can open the demo directly. Set REQUIRE_PASSWORD=true (and
+    # APP_PASSWORD) to turn it back on. Rate limits and the daily token cap apply either way.
+    require_password: bool = False
     app_password: str = "change-me"
     token_secret: str = "change-me-too"
     mcp_api_key: str = "change-me-mcp"
@@ -44,9 +47,10 @@ class Settings(BaseSettings):
     def assert_safe_for_production(self) -> None:
         if self.database_url.startswith("sqlite"):
             return
-        defaults = {"APP_PASSWORD": (self.app_password, "change-me"),
-                    "TOKEN_SECRET": (self.token_secret, "change-me-too"),
+        defaults = {"TOKEN_SECRET": (self.token_secret, "change-me-too"),
                     "MCP_API_KEY": (self.mcp_api_key, "change-me-mcp")}
+        if self.require_password:  # the password only matters when the gate is on
+            defaults = {"APP_PASSWORD": (self.app_password, "change-me"), **defaults}
         bad = [k for k, (v, d) in defaults.items() if v == d]
         if bad:
             raise RuntimeError(f"Refusing to start with default secrets: set {', '.join(bad)}")

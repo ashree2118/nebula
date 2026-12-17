@@ -69,5 +69,5 @@ export async function login(password: string): Promise<void> {
 
 export function logout() {
   clearToken();
-  if (typeof window !== "undefined") window.location.assign("/login");
+  if (typeof window !== "undefined") window.location.assign("/");
 }

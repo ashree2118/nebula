@@ -29,7 +29,7 @@ export default function Landing() {
           Nebula
         </span>
         <Button asChild variant="outline" className="rounded-full">
-          <Link href="/login">Sign in</Link>
+          <Link href="/login">Open the demo</Link>
         </Button>
       </header>
 
@@ -51,7 +51,7 @@ export default function Landing() {
             </Link>
           </Button>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Reviewing this project? The demo password is in the submission message.</p>
+        <p className="mt-3 text-xs text-muted-foreground">No sign-up or password needed. The first load can take up to a minute while the server wakes.</p>
       </section>
 
       <section aria-labelledby="how" className="py-8">
@@ -89,7 +89,7 @@ export default function Landing() {
       <section className="mt-10 rounded-[24px] border border-dashed border-input bg-white/60 p-6 sm:p-8">
         <h2 className="text-xl font-semibold tracking-tight">Try it in two minutes</h2>
         <ol className="mt-3 list-inside list-decimal space-y-1.5 text-sm text-muted-foreground">
-          <li>Sign in, then open the sample campaign, or press &ldquo;Load sample data&rdquo; if the list is empty.</li>
+          <li>Open the demo, then open the sample campaign, or press &ldquo;Load sample data&rdquo; if the list is empty.</li>
           <li>Open a prospect to see the score, reasoning and cited evidence.</li>
           <li>Go to Approvals, review the sample draft, then approve it. Nothing is ever sent.</li>
           <li>Create your own campaign and press Run to watch the agent work live. You can stop it at any time.</li>

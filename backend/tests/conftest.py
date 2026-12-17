@@ -1,6 +1,7 @@
 import os
 
 os.environ.setdefault("APP_PASSWORD", "test-pass")
+os.environ.setdefault("REQUIRE_PASSWORD", "true")  # the gate is off by default; tests exercise it
 os.environ.setdefault("TOKEN_SECRET", "test-secret")
 os.environ.setdefault("MCP_API_KEY", "test-mcp")
 os.environ["DATABASE_URL"] = "sqlite://"

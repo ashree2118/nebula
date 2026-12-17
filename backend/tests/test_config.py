@@ -27,7 +27,7 @@ def test_cors_origins_accepts_comma_separated_and_json(monkeypatch):
 def test_refuses_default_secrets_on_non_sqlite_database(monkeypatch):
     for k in ("APP_PASSWORD", "TOKEN_SECRET", "MCP_API_KEY"):
         monkeypatch.delenv(k, raising=False)
-    s = Settings(_env_file=None, database_url="postgresql+psycopg://u:p@h/db")
+    s = Settings(_env_file=None, database_url="postgresql+psycopg://u:p@h/db", require_password=True)
     with pytest.raises(RuntimeError, match="APP_PASSWORD"):
         s.assert_safe_for_production()
     Settings(_env_file=None, database_url="sqlite:///x.db").assert_safe_for_production()
@@ -43,3 +43,12 @@ def test_database_url_is_normalised_to_psycopg3(raw):
 
 def test_sqlite_url_untouched():
     assert Settings(_env_file=None, database_url="sqlite:///x.db").sqlalchemy_url == "sqlite:///x.db"
+
+
+def test_open_demo_does_not_need_a_password_but_still_needs_signing_secrets(monkeypatch):
+    for k in ("APP_PASSWORD", "TOKEN_SECRET", "MCP_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    s = Settings(_env_file=None, database_url="postgresql+psycopg://u:p@h/db", require_password=False)
+    with pytest.raises(RuntimeError, match="TOKEN_SECRET") as e:
+        s.assert_safe_for_production()
+    assert "APP_PASSWORD" not in str(e.value)
